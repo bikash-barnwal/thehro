@@ -74,16 +74,23 @@ export const S = {
   practiceTitle: { en: "Three calls. What would you do?", hi: "तीन कॉल। आप क्या करेंगे?" },
   practiceHint: { en: "Go through these with a parent or grandparent. It takes about two minutes.", hi: "इन्हें माता-पिता या दादा-दादी के साथ करें। करीब दो मिनट लगते हैं।" },
   helpTitle: { en: "Who to contact", hi: "किससे संपर्क करें" },
+  guideLink: { en: "See how it works", hi: "देखें यह कैसे काम करता है" },
+  guideTitle: { en: "How Thehro works", hi: "ठहरो कैसे काम करता है" },
+  guideIntro: { en: "Watch the video, or follow the six steps below.", hi: "वीडियो देखें, या नीचे के छह कदम पढ़ें।" },
+  guideVideo: { en: "Video guide, under two minutes, in English", hi: "वीडियो गाइड, दो मिनट से कम, अंग्रेज़ी में (हिंदी सबटाइटल के साथ)" },
+  guideSteps: { en: "Step by step", hi: "एक-एक कदम" },
+  guideShot: { en: "Screenshot", hi: "स्क्रीनशॉट" },
+  openApp: { en: "Open Thehro", hi: "ठहरो खोलें" },
   crashed: { en: "This part stopped working. Reload the page. If money has gone, call 1930 now.", hi: "यह हिस्सा रुक गया। पेज दोबारा खोलें। पैसे चले गए हों तो अभी 1930 पर कॉल करें।" },
 } as const satisfies Record<string, Text>;
 
-/** The desk explains refusals in English, for the assistant. These are the same lines for a Hindi reader. */
 /** Link labels the page translates. Web addresses stay as they are. */
 export const LINKS_HI: Readonly<Record<string, string>> = {
   "Call 1930": "1930 पर कॉल करें",
   "Call 112": "112 पर कॉल करें",
 };
 
+/** The desk explains refusals in English, for the assistant. These are the same lines for a Hindi reader. */
 export const REASONS_HI: Readonly<Record<string, string>> = {
   "Paste the message first.": "पहले संदेश डालें।",
   "The amount must be zero or more.": "रकम शून्य या उससे ज़्यादा होनी चाहिए।",

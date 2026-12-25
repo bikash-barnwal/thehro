@@ -1,10 +1,12 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./App";
+import { readAddressLang } from "./Header";
 import { Boundary } from "./kit";
 import { loadShared } from "./shared-in";
 import "./styles.css";
 
+readAddressLang();
 const root = document.getElementById("root");
 if (!root) throw new Error("The page has no #root element.");
 try {

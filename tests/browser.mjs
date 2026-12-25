@@ -108,10 +108,34 @@ const checks = [
     await page.setViewportSize({ width: 360, height: 740 });
     await page.getByRole("button", { name: "हिन्दी" }).click();
     await page.getByRole("link", { name: "1930 पर कॉल करें" }).waitFor();
+    await page.getByRole("heading", { name: "ठहरो से पूछें", exact: true }).waitFor();
+    await page.locator("#assistant-status").getByText("सहायक के लिए आपकी AI key चाहिए").waitFor();
+    assert.equal(await page.getByText("Ask Thehro", { exact: true }).isVisible(), false);
     for (const tab of ["मुझे एक संदेश मिला", "मैंने पैसे दे दिए", "परिवार के साथ अभ्यास"]) {
       await goTo(page, tab);
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${tab} is too wide`);
     }
+  }),
+  check("guide page fits every screen, in both languages, with a playable video", async (context) => {
+    for (const [query, title] of [["", "How Thehro works"], ["?lang=hi", "ठहरो कैसे काम करता है"]]) {
+      const page = await open(context, `${site}guide.html${query}`);
+      await page.getByRole("heading", { level: 1, name: title }).waitFor();
+      await page.evaluate(() => { for (const image of document.images) image.loading = "eager"; });
+      await page.waitForFunction(() => document.images.length >= 7 && [...document.images].every((image) => image.naturalWidth > 0));
+      for (const width of [360, 768, 1280]) {
+        await page.setViewportSize({ width, height: 800 });
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${title} is too wide at ${width}`);
+      }
+      const seconds = await page.locator("video").evaluate((video) => new Promise((resolve, reject) => { video.onloadedmetadata = () => resolve(video.duration); video.onerror = () => reject(new Error("video did not load")); video.preload = "metadata"; video.load(); }));
+      assert.ok(seconds > 60);
+    }
+  }),
+  check("chat box does not cover the footer on a phone", async (context) => {
+    const page = await open(context);
+    await page.setViewportSize({ width: 360, height: 740 });
+    await page.locator("#ns-newchat").waitFor();
+    const gap = await page.evaluate(() => document.querySelector(".foot").getBoundingClientRect().top - document.querySelector("#ns-newchat").getBoundingClientRect().bottom);
+    assert.ok(gap >= 0, `overlaps by ${-gap}px`);
   }),
 ];
 await Promise.all(checks);

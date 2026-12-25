@@ -4,6 +4,8 @@ Thehro helps people in India stop a scam call **while it is happening**, check a
 
 Live site: https://thehro-swart.vercel.app/
 
+Guide with video and screenshots: https://thehro-swart.vercel.app/guide.html
+
 It is an open agentic website for the [Open Agentic Web Challenge](https://github.com/cognizant-ai-labs/agentic-web).
 
 ## What it does
@@ -74,6 +76,8 @@ node skills/agentify-website/scripts/serve_site.mjs <path to dist> --port 8080
 ```
 
 After changing `public/thehro.hocon` or `public/agent-manifest.json`, run the challenge repo's `scripts/build_network.mjs` before `npm run build`.
+
+The guide page is `guide.html`. Its video, subtitles and screenshots are in `public/guide/`; replace a file with one of the same name to change it.
 
 `_headers` (Netlify, Cloudflare Pages) and `vercel.json` (Vercel) set the hosting headers.
 

@@ -1,9 +1,11 @@
+import { ListChecks } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { METHOD_LABELS, buildPlan, desk, type PayMethod, type Text } from "../core";
 import { AutoFill } from "./AutoFill";
 import { CaseFile } from "./CaseFile";
 import { ListenButton } from "./ListenButton";
-import { Button, Empty, ErrorNote, FIELD, linkLabel } from "./kit";
+import { ContactLink } from "./ContactLink";
+import { Button, Empty, ErrorNote, FIELD } from "./kit";
 import { S } from "./strings";
 import { useDesk, useText } from "./use-desk";
 
@@ -27,16 +29,16 @@ function Steps() {
         <h2 className="text-2xl font-bold">{t(S.planTitle)}</h2>
         <ListenButton text={plan.map((step, i) => `${i + 1}. ${t(step.title)}. ${t(step.detail)}`).join(" ")} />
       </div>
-      <ol className="mt-4 divide-y divide-line border-y border-line">
+      <ol className="mt-3 divide-y divide-line border-y border-line">
         {plan.map((step) => {
           const done = doneSteps.includes(step.id);
           return (
-            <li key={step.id} className="flex gap-4 py-4">
+            <li key={step.id} className="flex gap-3 py-3">
               <input id={`step-${step.id}`} type="checkbox" checked={done} onChange={() => desk.toggleStep(step.id)} className="mt-1 size-6 shrink-0 accent-ink" />
               <div>
                 <label htmlFor={`step-${step.id}`} className={`text-lg font-semibold ${done ? "text-muted line-through" : ""}`}>{t(step.title)}</label>
                 <p className="mt-1">{t(step.detail)}</p>
-                {step.link && <a href={step.link.href} className="mt-2 inline-flex min-h-11 items-center font-semibold text-stop underline">{linkLabel(step.link.label)}</a>}
+                {step.link && <ContactLink href={step.link.href} label={step.link.label} />}
               </div>
             </li>
           );
@@ -63,7 +65,7 @@ function PaymentForm() {
     setError(result.ok ? null : result.reason);
   };
   return (
-    <form onSubmit={submit} className="space-y-4">
+    <form onSubmit={submit} className="space-y-3">
       <h2 className="text-2xl font-bold">{t(S.paidTitle)}</h2>
       <label className="block font-semibold">{t(S.method)}
         <select value={method} onChange={(event) => setMethod(event.target.value as PayMethod)} className={FIELD}>
@@ -82,7 +84,7 @@ function PaymentForm() {
       <label className="flex min-h-11 items-center gap-3"><input type="checkbox" checked={onCall} onChange={(event) => setOnCall(event.target.checked)} className="size-5 accent-ink" />{t(S.onCall)}</label>
       <label className="flex min-h-11 items-center gap-3"><input type="checkbox" checked={sharedAccess} onChange={(event) => setSharedAccess(event.target.checked)} className="size-5 accent-ink" />{t(S.access)}</label>
       {error && <ErrorNote>{error}</ErrorNote>}
-      <Button type="submit">{t(S.planButton)}</Button>
+      <Button type="submit" icon={ListChecks}>{t(S.planButton)}</Button>
     </form>
   );
 }
@@ -90,9 +92,9 @@ function PaymentForm() {
 export function PaidPanel() {
   const { incidentAt } = useDesk();
   return (
-    <div className="space-y-12">
+    <div className="space-y-8">
       <AutoFill />
-      <div className="grid gap-8 md:grid-cols-[2fr_3fr]">
+      <div className="grid gap-6 md:grid-cols-[2fr_3fr]">
         <PaymentForm key={incidentAt ?? "new"} />
         <div aria-live="polite"><Steps /></div>
       </div>

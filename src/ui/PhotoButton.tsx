@@ -1,3 +1,4 @@
+import { ImageUp } from "lucide-react";
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { Button, ErrorNote } from "./kit";
 import { readImage } from "./read-image";
@@ -37,7 +38,7 @@ export function PhotoButton({ onText, acceptShared = false }: { onText: (text: s
   return (
     <div>
       <input ref={input} type="file" accept="image/*" hidden onChange={pick} />
-      <Button quiet disabled={state.kind === "reading"} onClick={() => input.current?.click()}>{t(S.photo)}</Button>
+      <Button quiet icon={ImageUp} disabled={state.kind === "reading"} onClick={() => input.current?.click()}>{t(S.photo)}</Button>
       <p role="status" className="mt-2 text-muted empty:hidden">
         {state.kind === "reading" ? `${t(S.reading)} ${Math.round(state.share * 100)}%` : state.kind === "done" ? t(S.readDone) : ""}
       </p>

@@ -10,7 +10,7 @@ export default defineConfig({
   build: {
     target: "es2022",
     rollupOptions: {
-      input: { main: "index.html", core: "src/core/index.ts" },
+      input: { main: "index.html", guide: "guide.html", core: "src/core/index.ts" },
       preserveEntrySignatures: "strict",
       output: {
         entryFileNames: (chunk) => (chunk.name === "core" ? "assets/core.js" : "assets/[name]-[hash].js"),

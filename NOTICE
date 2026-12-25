@@ -3,6 +3,7 @@ public/runtime/, public/chat-follow.js, and parts of public/site.js, src/ui/styl
 come from https://github.com/cognizant-ai-labs/agentic-web (Apache-2.0). See public/runtime/LICENSE.txt.
 
 Picture reading: tesseract.js and tesseract.js-core (Apache-2.0), Tesseract language data for English and Hindi (Apache-2.0), jsQR (Apache-2.0).
+Icons: Lucide (ISC).
 
 The message model (src/core/model-data.ts) was trained or tested on these public datasets. Their messages are not copied here,
 except 300 AI-written or template messages in tests/parity.json.

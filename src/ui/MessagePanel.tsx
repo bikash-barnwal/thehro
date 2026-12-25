@@ -1,6 +1,7 @@
+import { BookmarkPlus, Lightbulb, ShieldCheck } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { MAX_MESSAGE, desk, readPaymentLink, type MessageCheck, type PaymentLink, type Verdict } from "../core";
-import { Button, Empty, ErrorNote, FIELD } from "./kit";
+import { Button, Empty, ErrorNote, FIELD, LINK } from "./kit";
 import { ListenButton } from "./ListenButton";
 import { PhotoButton } from "./PhotoButton";
 import { takeSharedText } from "./shared-in";
@@ -13,9 +14,9 @@ const LOOK: Readonly<Record<Verdict, string>> = { stop: "bg-stop text-white", ca
 function PaymentResult({ link }: { link: PaymentLink }) {
   const t = useText();
   return (
-    <div className="mb-6 overflow-hidden rounded-lg border border-line-strong">
-      <p className="bg-stop p-5 text-xl font-bold text-white">{t(S.payTitle)}</p>
-      <div className="p-5">
+    <div className="mb-4 overflow-hidden rounded-lg border border-line-strong">
+      <p className="bg-stop px-4 py-3 text-xl font-bold text-white">{t(S.payTitle)}</p>
+      <div className="p-4">
         <p>{t(link.meaning)}</p>
         <dl className="mt-3 wrap-anywhere">
           <dt className="text-muted">{t(S.payTo)}</dt><dd className="font-semibold">{link.payee}</dd>
@@ -31,16 +32,16 @@ function CheckResult({ check }: { check: MessageCheck }) {
   const spoken = [t(check.headline), check.type && `${t(S.scamKind)}: ${t(check.type.name)}. ${t(S.comesNext)}: ${t(check.type.next)}`, ...check.flags.map((flag) => t(flag.reason))].filter(Boolean).join(" ");
   return (
     <div className="overflow-hidden rounded-lg border border-line-strong">
-      <p className={`p-5 text-xl font-bold ${LOOK[check.verdict]}`}>{t(check.headline)}</p>
-      <div className="space-y-4 p-5 empty:hidden">
+      <p className={`px-4 py-3 text-xl font-bold ${LOOK[check.verdict]}`}>{t(check.headline)}</p>
+      <div className="space-y-3 p-4 empty:hidden">
         {check.type && (
-          <div className="border-b border-line pb-4">
+          <div className="border-b border-line pb-3">
             <p className="text-muted">{t(S.scamKind)}</p><p className="text-lg font-bold">{t(check.type.name)}</p>
             <p className="mt-2 text-muted">{t(S.comesNext)}</p><p>{t(check.type.next)}</p>
           </div>
         )}
         {check.flags.length > 0 && (
-          <ul className="space-y-4">
+          <ul className="space-y-3">
             {check.flags.map((flag) => (
               <li key={`${flag.id}-${flag.quote}`}><p className="font-semibold">{t(flag.reason)}</p>{flag.quote && <p className="wrap-anywhere text-muted">“{flag.quote}”</p>}</li>
             ))}
@@ -76,18 +77,18 @@ export function MessagePanel() {
   // The assistant can check another message, so show the payment card only beside its own check.
   const pay = link && link.check === check ? link.pay : null;
   return (
-    <section aria-labelledby="msg-title" className="grid gap-8 md:grid-cols-2">
+    <section aria-labelledby="msg-title" className="grid gap-6 md:grid-cols-2">
       <form onSubmit={submit}>
         <h2 id="msg-title" className="text-2xl font-bold"><label htmlFor="msg">{t(S.msgTitle)}</label></h2>
         <p className="mt-1 text-muted">{t(S.msgHint)}</p>
-        <textarea id="msg" rows={8} maxLength={MAX_MESSAGE} value={text} onChange={(event) => change(event.target.value)} className={`${FIELD} mt-4`} />
+        <textarea id="msg" rows={6} maxLength={MAX_MESSAGE} value={text} onChange={(event) => change(event.target.value)} className={`${FIELD} mt-3`} />
         {error && <ErrorNote>{error}</ErrorNote>}
-        <div className="mt-4 flex flex-wrap items-start gap-3">
-          <Button type="submit">{t(S.msgButton)}</Button>
+        <div className="mt-3 flex flex-wrap items-start gap-2">
+          <Button type="submit" icon={ShieldCheck}>{t(S.msgButton)}</Button>
           <PhotoButton onText={change} acceptShared />
-          <Button quiet onClick={() => change(EXAMPLE)}>{t(S.msgExample)}</Button>
+          <Button quiet icon={Lightbulb} onClick={() => change(EXAMPLE)}>{t(S.msgExample)}</Button>
         </div>
-        {check && check.verdict !== "no_signs" && text && <button type="button" onClick={save} className="mt-4 min-h-11 cursor-pointer font-semibold underline">{t(S.saveSender)}</button>}
+        {check && check.verdict !== "no_signs" && text && <button type="button" onClick={save} className={`${LINK} mt-2`}><BookmarkPlus className="size-5 shrink-0" />{t(S.saveSender)}</button>}
         <p role="status" className="font-semibold empty:hidden">{saved ? t(S.senderSaved) : ""}</p>
       </form>
       <div aria-live="polite">

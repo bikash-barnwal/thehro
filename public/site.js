@@ -16,7 +16,36 @@ export class AssistantMount {
   /**
    * The first chat message once the visitor has a key: what the assistant can do here.
    */
-  static GREETING = "Tell me what happened, in English or Hindi. I can check a message, answer what a caller is claiming, build your recovery steps and write the complaint. If money has gone, call 1930 first.";
+  static GREETING = {
+    en: "Tell me what happened, in English or Hindi. I can check a message, answer what a caller is claiming, build your recovery steps and write the complaint. If money has gone, call 1930 first.",
+    hi: "बताइए क्या हुआ, हिंदी या अंग्रेज़ी में। मैं संदेश जाँच सकता हूँ, कॉल करने वाले के दावे का जवाब दे सकता हूँ, आपके कदम बना सकता हूँ और शिकायत लिख सकता हूँ। पैसे चले गए हैं, तो पहले 1930 पर कॉल करें।",
+  };
+
+  /** The status line under the section's introduction. */
+  static STATUS = {
+    needsKey: {
+      en: "Assistant needs your AI provider key. Add it in AI model settings below.",
+      hi: "सहायक के लिए आपकी AI key चाहिए। उसे नीचे “AI model settings” में डालें।",
+    },
+    ready: { en: "Assistant connected to this page.", hi: "सहायक इस पेज से जुड़ गया है।" },
+    failed: {
+      en: "The assistant could not load. You can still use the page directly.",
+      hi: "सहायक लोड नहीं हो पाया। आप पेज का सीधे इस्तेमाल कर सकते हैं।",
+    },
+  };
+
+  /**
+   * Put a text in an element in both languages. styles.css shows the one that matches the
+   * page's language, so switching language needs no code here.
+   */
+  static write(element, text) {
+    element.replaceChildren(...["en", "hi"].map((lang) => {
+      const span = document.createElement("span");
+      span.lang = lang;
+      span.textContent = text[lang];
+      return span;
+    }));
+  }
 
   /**
    * The confirmation dialog's words for each irreversible action. Name each button after
@@ -54,16 +83,14 @@ export class AssistantMount {
       // The chat grows with the page, so the page scrolls to show new messages.
       ChatFollow.start(document.querySelector("#agent-app"));
       const needsKey = AssistantMount.needsKey(booted.engine);
-      status.textContent = needsKey
-        ? "Assistant needs your AI provider key. Add it in AI model settings below."
-        : "Assistant connected to this page.";
+      AssistantMount.write(status, needsKey ? AssistantMount.STATUS.needsKey : AssistantMount.STATUS.ready);
       if (!needsKey) {
         AssistantMount.greet();
       }
       return booted.engine;
     } catch (error) {
       // The page must keep working without the assistant.
-      status.textContent = "The assistant could not load. You can still use the page directly.";
+      AssistantMount.write(status, AssistantMount.STATUS.failed);
       console.error("Assistant startup failed", error);
       return null;
     }
@@ -89,7 +116,7 @@ export class AssistantMount {
   static greet() {
     const first = document.querySelector("#ns-msgs .ns-msg.bot");
     if (first) {
-      first.textContent = AssistantMount.GREETING;
+      AssistantMount.write(first, AssistantMount.GREETING);
     }
   }
 

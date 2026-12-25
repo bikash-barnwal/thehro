@@ -1,3 +1,4 @@
+import { WandSparkles } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { MAX_MESSAGE, desk } from "../core";
 import { Button, ErrorNote, FIELD } from "./kit";
@@ -17,12 +18,12 @@ export function AutoFill() {
     setDone(result.ok ? (!result.planMade ? "details" : result.found.happenedAt ? "plan" : "noDate") : null);
   };
   return (
-    <form onSubmit={submit} className="rounded-xl bg-sand p-5 md:p-8">
+    <form onSubmit={submit} className="rounded-xl bg-sand p-4 md:p-6">
       <h2 className="text-2xl font-bold"><label htmlFor="fill">{t(S.fillTitle)}</label></h2>
       <p className="mt-1 text-muted">{t(S.fillHint)}</p>
       <textarea id="fill" rows={4} maxLength={MAX_MESSAGE} value={text} onChange={(event) => setText(event.target.value)} className={`${FIELD} mt-3`} />
-      <div className="mt-4 flex flex-wrap items-start gap-3">
-        <Button type="submit">{t(S.fillButton)}</Button>
+      <div className="mt-3 flex flex-wrap items-start gap-2">
+        <Button type="submit" icon={WandSparkles}>{t(S.fillButton)}</Button>
         <PhotoButton onText={(read) => setText(read.slice(0, MAX_MESSAGE))} />
       </div>
       {error && <ErrorNote>{error}</ErrorNote>}

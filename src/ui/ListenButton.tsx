@@ -1,3 +1,4 @@
+import { Square, Volume2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Button, ErrorNote } from "./kit";
 import { S } from "./strings";
@@ -32,7 +33,7 @@ export function ListenButton({ text }: { text: string }) {
   };
   return (
     <span>
-      <Button quiet onClick={toggle}>{t(state === "speaking" ? S.stopListening : S.listen)}</Button>
+      <Button quiet icon={state === "speaking" ? Square : Volume2} onClick={toggle}>{t(state === "speaking" ? S.stopListening : S.listen)}</Button>
       {state === "failed" && <ErrorNote>{t(S.noVoice)}</ErrorNote>}
     </span>
   );
