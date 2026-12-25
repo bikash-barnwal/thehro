@@ -1,0 +1,121 @@
+// Runs the built site in a real browser. Usage: node tests/browser.mjs http://127.0.0.1:8080/
+import assert from "node:assert/strict";
+import { createRequire } from "node:module";
+const { chromium } = createRequire("/")("playwright");
+const site = process.argv[2];
+const browser = await chromium.launch();
+const problems = [];
+const outside = new Set();
+const results = [];
+const PHONE_TEXT = (lines, font) => `<body style="margin:0;background:#fff"><div style="width:760px;padding:30px;font:30px/1.5 ${font};color:#111">${lines}</div>`;
+
+async function open(context, url = site) {
+  const page = await context.newPage();
+  page.on("pageerror", (error) => problems.push(error.message));
+  page.on("console", (message) => { if (message.type() === "error") problems.push(message.text()); });
+  page.on("request", (request) => { const { origin, protocol } = new URL(request.url()); if (protocol.startsWith("http") && origin !== new URL(site).origin) outside.add(origin); });
+  await page.goto(url);
+  await page.getByRole("heading", { level: 1 }).waitFor();
+  return page;
+}
+async function check(name, run) {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const start = Date.now();
+  try { await run(context); results.push(`ok    ${name} (${Date.now() - start} ms)`); } catch (error) { results.push(`FAIL  ${name}: ${error.message.slice(0, 400)}`); process.exitCode = 1; }
+  await context.close();
+}
+async function picture(html) {
+  const page = await browser.newPage({ viewport: { width: 820, height: 420 } });
+  await page.setContent(html);
+  const buffer = await page.screenshot();
+  await page.close();
+  return { name: "sms.png", mimeType: "image/png", buffer };
+}
+const goTo = (page, label) => page.locator("nav").getByText(label).click();
+
+const checks = [
+  check("scam message gets Stop, a type and a warning", async (context) => {
+    const page = await open(context);
+    await goTo(page, "I got a message");
+    await page.locator("#msg").fill("Hi mom my phone broke, this is my new number 9876543210. Send Rs 20,000 urgently");
+    await page.getByRole("button", { name: "Check this message" }).click();
+    await page.getByText("Stop. This looks like a scam.").waitFor();
+    await page.getByText("Someone posing as family").waitFor();
+    await page.getByRole("button", { name: "Save sender details" }).click();
+    await page.getByText("Saved in your case file").waitFor();
+    await goTo(page, "I already paid");
+    await page.getByText("9876543210").waitFor();
+    await page.getByText("Your steps will appear here").waitFor();
+  }),
+  check("bank SMS fills the case and all four letters", async (context) => {
+    const page = await open(context);
+    await goTo(page, "I already paid");
+    await page.getByRole("button", { name: "Fill my case" }).click();
+    await page.getByRole("alert").waitFor();
+    await page.getByLabel("Fill this in for me").fill("Rs.50,000.00 debited from A/c XX1234 on 20-12-26 by UPI Ref 636012345678 to thief@okaxis. Avl Bal Rs 1,02,400 -SBI");
+    await page.getByRole("button", { name: "Fill my case" }).click();
+    assert.equal(await page.locator("input[type=number]").inputValue(), "50000");
+    await page.getByLabel("Name", { exact: true }).fill("Asha Rao");
+    await page.getByRole("button", { name: "Write my letters" }).click();
+    for (const [label, words] of [["Police complaint", ["Asha Rao", "50,000", "636012345678", "20 December 2026"]], ["Letter to bank", ["fraud dispute", "636012345678"]], ["What to say on 1930", ["acknowledgement number", "50,000"]], ["Warning for family", ["hang up"]]]) {
+      await page.getByRole("button", { name: label }).click();
+      const text = await page.locator("pre").textContent();
+      for (const word of words) assert.ok(text.includes(word), `${label} lacks ${word}`);
+    }
+  }),
+  check("QR picture shows who gets the money", async (context) => {
+    const page = await open(context);
+    await goTo(page, "I got a message");
+    await page.locator("input[type=file]").setInputFiles("tests/pictures/qr.png");
+    await page.getByText("Text was read from the picture").waitFor();
+    await page.getByRole("button", { name: "Check this message" }).click();
+    await page.getByText("This QR or link takes money from you").waitFor();
+    await page.getByText("Army Officer").waitFor();
+    assert.equal(await page.getByText("No scam signs found").count(), 0);
+  }),
+  ...[["English", "Dear customer your SBI account will be blocked today. Update KYC here http://sbi-kyc.xyz or call 9876543210", "Arial, sans-serif", "9876543210"],
+    ["Hindi", "आपका बैंक खाता आज बंद हो जाएगा। केवाईसी के लिए तुरंत कॉल करें 9876543210", "'Noto Sans Devanagari', sans-serif", "9876543210"]].map(([lang, words, font, must]) => check(`${lang} screenshot is read and flagged`, async (context) => {
+    const page = await open(context);
+    await goTo(page, "I got a message");
+    await page.locator("input[type=file]").setInputFiles(await picture(PHONE_TEXT(words, font)));
+    await page.getByText("Text was read from the picture").waitFor({ timeout: 60_000 });
+    const read = await page.locator("#msg").inputValue();
+    assert.ok(read.includes(must), `read: ${read}`);
+    await page.getByRole("button", { name: "Check this message" }).click();
+    await page.getByText("Stop. This looks like a scam.").or(page.getByText(/^Be careful/)).first().waitFor({ timeout: 5000 });
+  })),
+  check("works offline after one visit, and takes shared messages", async (context) => {
+    const page = await open(context);
+    await page.evaluate(async () => { await navigator.serviceWorker.ready; });
+    await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
+    const target = await page.evaluate(async () => {
+      const form = new FormData();
+      form.set("text", "You won KBC lottery, pay Rs 5,000 tax");
+      return (await fetch("./share", { method: "POST", body: form, redirect: "manual" })).type;
+    });
+    assert.equal(target, "opaqueredirect");
+    await context.setOffline(true);
+    await page.goto(`${site}#shared`);
+    await page.reload();
+    await page.locator("#msg").waitFor();
+    assert.match(await page.locator("#msg").inputValue(), /KBC lottery/);
+    assert.equal(await page.evaluate(() => caches.has("thehro-shared")), false);
+    await page.getByRole("button", { name: "Check this message" }).click();
+    await page.getByText("Fake prize or lottery").waitFor();
+  }),
+  check("fits a small phone in Hindi", async (context) => {
+    const page = await open(context);
+    await page.setViewportSize({ width: 360, height: 740 });
+    await page.getByRole("button", { name: "हिन्दी" }).click();
+    for (const tab of ["मुझे एक संदेश मिला", "मैंने पैसे दे दिए", "परिवार के साथ अभ्यास"]) {
+      await goTo(page, tab);
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${tab} is too wide`);
+    }
+  }),
+];
+await Promise.all(checks);
+await browser.close();
+console.log(results.join("\n"));
+console.log("Other sites contacted:", outside.size ? [...outside].join(", ") : "none");
+console.log("Page errors:", problems.length ? [...new Set(problems)].join("\n") : "none");
+if (outside.size) process.exitCode = 1;

@@ -1,0 +1,87 @@
+{
+  "brand": "Thehro Assistant",
+  "networks": [
+    {
+      "name": "thehro",
+      "front_man": "thehro_assistant",
+      "hocon": "./thehro.network.json",
+      "description": "Stop a scam call while it is happening, check a message, and act fast after paying a scammer in India.",
+      "tags": [
+        "agentified-website"
+      ],
+      "sample_queries": [
+        "A man on video says I am under digital arrest. What do I say?",
+        "Check this message: Your SBI account will be blocked today, update KYC at http://sbi-kyc-update.xyz",
+        "I paid 50,000 rupees by UPI 20 minutes ago and he is still on the phone. What do I do?",
+        "Write my complaint and bank letter in Hindi.",
+        "He says I must scan this to receive money: upi://pay?pa=buyer99@okaxis&am=5000",
+        "Here is my bank SMS, fill my case: Rs.50,000 debited by UPI Ref 636012345678 to help@okaxis",
+        "Can you get my money back?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Local agents and page-local actions only."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "thehro",
+    "front_man": "thehro_assistant",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#17302f"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "thehro",
+        "front_man": "thehro_assistant",
+        "aliases": [
+          "thehro",
+          "thehro_assistant"
+        ],
+        "url": "thehro"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "check_message",
+      "get_caller_claims",
+      "get_help_contacts",
+      "explain_payment_link",
+      "get_desk_state",
+      "start_recovery_plan",
+      "fill_case_from_text",
+      "add_case_detail",
+      "write_documents",
+      "clear_case"
+    ]
+  }
+}

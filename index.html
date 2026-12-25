@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'">
+    <meta name="description" content="Thehro helps people in India stop a scam call while it is happening, check a message, and act fast after paying. Free, in English and Hindi.">
+    <title>Thehro · Stop. Check. Then act.</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="manifest" href="site.webmanifest">
+    <meta name="theme-color" content="#17302f">
+    <link rel="agent-manifest" href="agent-manifest.json">
+    <script type="module" src="/src/ui/main.tsx"></script>
+    <script type="module" src="site.js" vite-ignore></script>
+  </head>
+  <body>
+    <div id="root"><p class="boot">Loading Thehro… If money has already gone, call <a href="tel:1930">1930</a> now.</p></div>
+    <noscript><p class="boot">This page needs JavaScript. If money has already gone, call 1930 now, then file at cybercrime.gov.in.</p></noscript>
+    <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+      <h2 id="assistant-heading">Ask Thehro</h2>
+      <p>Describe what happened in your own words. The assistant can check a message, build your steps, fill the case file and write your letters.</p>
+      <p class="assistant-note">Everything above works without this. The assistant needs your own AI provider key. Your chat messages go to that provider, so leave out OTPs, PINs and full account numbers. If the assistant reads your case, numbers and IDs in it are masked first.</p>
+      <p id="assistant-status" role="status">Connecting the assistant… If this message stays, it could not load. Everything above still works.</p>
+      <div id="agent-app">
+        <div data-ns-slot="header"></div>
+        <div class="assistant-tools">
+          <div data-ns-slot="agents"></div>
+          <details class="assistant-settings"><summary>⚙ AI model settings</summary><div data-ns-slot="settings"></div></details>
+        </div>
+        <div data-ns-slot="chat"></div>
+      </div>
+    </section>
+    <footer class="foot">Thehro is an independent project. It is not a government, police or bank service, and it cannot freeze or return money.</footer>
+  </body>
+</html>

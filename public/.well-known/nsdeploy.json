@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "thehro",
+      "front_man": "thehro_assistant",
+      "aliases": [
+        "thehro",
+        "thehro_assistant"
+      ],
+      "url": "thehro"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

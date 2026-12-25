@@ -1,0 +1,17 @@
+Thehro
+public/runtime/, public/chat-follow.js, and parts of public/site.js, src/ui/styles.css and public/thehro.hocon
+come from https://github.com/cognizant-ai-labs/agentic-web (Apache-2.0). See public/runtime/LICENSE.txt.
+
+Picture reading: tesseract.js and tesseract.js-core (Apache-2.0), Tesseract language data for English and Hindi (Apache-2.0), jsQR (Apache-2.0).
+
+The message model (src/core/model-data.ts) was trained or tested on these public datasets. Their messages are not copied here,
+except 300 AI-written or template messages in tests/parity.json.
+- "Fishing for Smishing" dataset, IMC 2025 (CC BY 4.0). Trained and tested.
+- SMS Phishing Dataset, Mendeley Data (CC BY 4.0). Trained and tested.
+- junioralive/india-spam-sms-classification (MIT). Trained and tested.
+- Ridham115/indian-scam-sms-synthetic-audited (CC BY 4.0, AI-written). Trained and tested. Some of its messages are in tests/parity.json.
+- Abhishekcr448/Hinglish-Everyday-Conversations-1M (MIT, AI-written). Trained and tested.
+- NUS SMS Corpus, from the MarazMia/SMISH_DT copy. Trained and tested.
+- Smishtank, from the MarazMia/SMISH_DT copy. Tested only.
+- bolewara/hinglish-scam-text-dataset (CC BY 4.0). Tested only.
+- "Financial scams detection dataset" (CC BY 4.0). Tested only.

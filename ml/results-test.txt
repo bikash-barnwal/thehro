@@ -1,0 +1,21 @@
+test (23005 messages)
+advert ALL                         n=   646  flagged  72.6%  stop  63.5%  | old flagged 35.3% stop 0.0%
+advert india_adverts               n=   646  flagged  72.6%  stop  63.5%  | old flagged 35.3% stop 0.0%
+genuine ALL                        n= 14852  flagged   1.1%  stop   0.3%  | old flagged 0.2% stop 0.0%
+genuine financial_bd               n=   165  flagged  20.6%  stop   4.8%  | old flagged 0.0% stop 0.0%
+genuine handwritten_india          n=    40  flagged   0.0%  stop   0.0%  | old flagged 0.0% stop 0.0%
+genuine hinglish_chat              n=   364  flagged   0.0%  stop   0.0%  | old flagged 0.0% stop 0.0%
+genuine india_sms                  n=   350  flagged   0.9%  stop   0.6%  | old flagged 0.3% stop 0.0%
+genuine llm_written_india          n=   232  flagged  19.4%  stop   5.6%  | old flagged 8.2% stop 0.0%
+genuine mendeley                   n=  1466  flagged   0.8%  stop   0.2%  | old flagged 0.1% stop 0.0%
+genuine nus_chat                   n= 11933  flagged   0.5%  stop   0.1%  | old flagged 0.1% stop 0.0%
+genuine templates                  n=   302  flagged   3.3%  stop   0.3%  | old flagged 0.3% stop 0.0%
+scam ALL                           n=  7507  flagged  92.9%  stop  83.1%  | old flagged 35.3% stop 2.9%
+scam financial_bd                  n=   247  flagged  89.9%  stop  70.9%  | old flagged 12.6% stop 4.5%
+scam handwritten_india             n=    44  flagged  97.7%  stop  90.9%  | old flagged 34.1% stop 11.4%
+scam imc_reports                   n=  4625  flagged  91.4%  stop  80.0%  | old flagged 31.4% stop 2.4%
+scam imc_reports_INDIA             n=  1629  flagged  96.6%  stop  93.1%  | old flagged 58.5% stop 4.4%
+scam llm_written_india             n=   222  flagged  96.4%  stop  84.2%  | old flagged 42.8% stop 5.9%
+scam mendeley                      n=   121  flagged  95.0%  stop  79.3%  | old flagged 5.8% stop 0.0%
+scam smishtank                     n=   555  flagged  93.5%  stop  85.2%  | old flagged 10.5% stop 0.5%
+scam templates                     n=    64  flagged  93.8%  stop  76.6%  | old flagged 67.2% stop 4.7%
