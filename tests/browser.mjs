@@ -3,6 +3,7 @@
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 const site = process.argv[2];
+const only = process.argv[3] ?? ""; // Optional: run just the checks whose name contains this.
 const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL || undefined });
 const problems = [];
 const outside = new Set();
@@ -19,6 +20,7 @@ async function open(context, url = site) {
   return page;
 }
 async function check(name, run) {
+  if (!name.includes(only)) return;
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   const start = Date.now();
   try { await run(context); results.push(`ok    ${name} (${Date.now() - start} ms)`); } catch (error) { results.push(`FAIL  ${name}: ${error.message.slice(0, 400)}`); process.exitCode = 1; }
@@ -109,7 +111,7 @@ const checks = [
     await page.getByRole("button", { name: "हिन्दी" }).click();
     await page.getByRole("link", { name: "1930 पर कॉल करें" }).waitFor();
     await page.getByRole("heading", { name: "ठहरो से पूछें", exact: true }).waitFor();
-    await page.locator("#assistant-status").getByText("सहायक के लिए आपकी AI key चाहिए").waitFor();
+    await page.locator("#assistant-status").getByText("सहायक तैयार है").waitFor();
     assert.equal(await page.getByText("Ask Thehro", { exact: true }).isVisible(), false);
     for (const tab of ["मुझे एक संदेश मिला", "मैंने पैसे दे दिए", "परिवार के साथ अभ्यास"]) {
       await goTo(page, tab);
@@ -136,6 +138,36 @@ const checks = [
     await page.locator("#ns-newchat").waitFor();
     const gap = await page.evaluate(() => document.querySelector(".foot").getBoundingClientRect().top - document.querySelector("#ns-newchat").getBoundingClientRect().bottom);
     assert.ok(gap >= 0, `overlaps by ${-gap}px`);
+  }),
+  check("assistant answers without a key, and a visitor's own key never goes to this site", async (context) => {
+    context.setDefaultTimeout(90_000); // The chat runtime is many files, so a slow computer needs longer.
+    const calls = [];
+    const stream = (text) => ({ status: 200, contentType: "text/event-stream", headers: { "Access-Control-Allow-Origin": "*" }, body: `data: ${JSON.stringify({ choices: [{ delta: { content: text }, finish_reason: "stop" }] })}\n\ndata: [DONE]\n\n` });
+    await context.route("**/chat/completions", async (route) => {
+      const request = route.request();
+      if (request.method() === "OPTIONS") return route.fulfill({ status: 204, headers: { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "*" } });
+      calls.push({ host: new URL(request.url()).host, auth: request.headers().authorization });
+      return route.fulfill(stream("Hang up now."));
+    });
+    await context.route("**/v1/models", (route) => route.fulfill({ status: 200, headers: { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "*" }, json: { data: [{ id: "alibaba/qwen3.8-flash" }] } }));
+    // Not open(): these calls are answered here, so they are not real calls to other sites.
+    const page = await context.newPage();
+    await page.goto(site);
+    const ask = async (text) => { await page.getByPlaceholder("Type a request").fill(text); await page.locator("#ns-send").click(); };
+    await page.locator("#assistant-status").getByText("Assistant ready").waitFor();
+    await page.locator("#ns-in-use").getByText("free NVIDIA Nemotron").waitFor();
+    await ask("Am I under arrest?");
+    await page.getByText("Hang up now.").first().waitFor();
+    assert.deepEqual([...new Set(calls.map((call) => `${call.host} ${call.auth}`))], ["thehro-swart.vercel.app undefined"]);
+    calls.length = 0;
+    await page.evaluate(() => { document.querySelector(".assistant-settings").open = true; });
+    await page.getByPlaceholder("Paste your API key").fill("visitor-own-value");
+    await page.locator("#ns-apply").click();
+    await page.locator("#ns-in-use").getByText("alue").waitFor();
+    await ask("And now?");
+    await page.waitForFunction(() => document.querySelectorAll("#ns-msgs .ns-msg.user").length > 0);
+    for (let i = 0; i < 100 && calls.length === 0; i += 1) await page.waitForTimeout(100);
+    assert.deepEqual([...new Set(calls.map((call) => `${call.host} ${call.auth}`))], ["api.otari.ai Bearer visitor-own-value"]);
   }),
 ];
 await Promise.all(checks);

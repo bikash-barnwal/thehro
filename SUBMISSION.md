@@ -25,7 +25,7 @@ In a "digital arrest" scam, a fake police officer keeps someone on a video call 
 React, TypeScript and Tailwind CSS, with the challenge's reference browser runtime. A front agent talks to the visitor. A recovery guide owns the plan, case file and complaint. Both call the same functions as the page's buttons. The site is static, with no server or database. The message check combines hand-written rules with a small model we trained on public scam reports. It runs on the visitor's device in under a millisecond on our test machine. Screenshots are read on the device too, and the page works offline after the first visit.
 
 ## How it uses the open agentic web
-- It publishes `agent-manifest.json` and a two-agent network that runs in the visitor's browser on the visitor's own key.
+- It publishes `agent-manifest.json` and a two-agent network that runs in the visitor's browser, on this site's free NVIDIA Nemotron allowance or the visitor's own key.
 - Any other agent site can call four read-only actions: check a message, explain a payment link, look up a caller's claim, and find the right helpline. A bank, a classifieds site or a telecom site could use them before a customer pays.
 - A calling site never receives a visitor's case.
 

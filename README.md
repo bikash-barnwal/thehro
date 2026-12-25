@@ -17,9 +17,9 @@ It is an open agentic website for the [Open Agentic Web Challenge](https://githu
 - **Practise with family:** three short drills.
 - **For older people:** read-aloud, large buttons, English and Hindi.
 - **As an app:** it installs, works offline after the first visit, and on Android can receive a message shared from another app.
-- **Ask Thehro:** two agents do the same things from a conversation, on the visitor's own AI key.
+- **Ask Thehro:** two agents do the same things from a conversation, free up to a daily limit, or on the visitor's own AI key.
 
-Everything except the assistant works without a key.
+Everything works without a key. The free assistant uses NVIDIA Nemotron through OpenRouter.
 
 ## How the agents work
 
@@ -32,6 +32,14 @@ Everything except the assistant works without a key.
 - When the assistant reads the case, phone numbers, account numbers and UPI IDs are masked. It never gets the visitor's name or address. Text typed in the chat goes to the visitor's AI provider as written.
 - Clearing a case needs a click in a dialog, and is refused if the case changed.
 - Other agent sites can call `check_message`, `explain_payment_link`, `get_caller_claims` and `get_help_contacts`. They never get a visitor's case.
+
+### The free assistant's key
+
+- `api/chat/completions.js` runs on the server and adds the key. The key is never in the page, the repo or a log.
+- Set `OPENROUTER_API_KEY` in Vercel (Settings, Environment Variables) as Sensitive, for Production. Without it the chat asks the visitor to add their own key.
+- Only free models are allowed. Each visitor gets about 30 requests a day, and OpenRouter caps the whole site at 50 a day (1,000 after buying $10 of credit). One answer can use several requests.
+- A visitor's own key goes straight from their browser to their provider, never through this site.
+- On another domain, change `llm_router.base_url` in `public/agent-manifest.json`.
 
 ## How well the message check works
 

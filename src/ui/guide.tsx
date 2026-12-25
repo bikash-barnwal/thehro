@@ -21,7 +21,7 @@ const STEPS: readonly { readonly shot: string; readonly icon: LucideIcon; readon
   { shot: "5-letters", icon: FileText, title: { en: "Get your letters", hi: "अपने पत्र पाएँ" },
     text: { en: "Add your name and press Write my letters. You get a police complaint, a bank letter, words for 1930 and a warning for family.", hi: "अपना नाम भरें और “मेरे पत्र लिखें” दबाएँ। पुलिस शिकायत, बैंक का पत्र, 1930 पर कहने की बातें और परिवार के लिए चेतावनी मिलेगी।" } },
   { shot: "6-assistant", icon: Bot, title: { en: "Ask Thehro", hi: "ठहरो से पूछें" },
-    text: { en: "Optional. Two agents do the same work from a chat, with your own AI key. Your saved numbers are masked first.", hi: "ज़रूरी नहीं। दो एजेंट चैट से यही काम करते हैं, आपकी अपनी AI key से। आपके सहेजे नंबर पहले छिपा दिए जाते हैं।" } },
+    text: { en: "Optional. Two agents do the same work from a chat, free up to a daily limit or with your own AI key. Your saved numbers are masked first.", hi: "ज़रूरी नहीं। दो एजेंट चैट से यही काम करते हैं, रोज़ की सीमा तक मुफ़्त, या आपकी अपनी AI key से। आपके सहेजे नंबर पहले छिपा दिए जाते हैं।" } },
 ];
 
 function Guide() {

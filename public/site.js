@@ -27,7 +27,7 @@ export class AssistantMount {
       en: "Assistant needs your AI provider key. Add it in AI model settings below.",
       hi: "सहायक के लिए आपकी AI key चाहिए। उसे नीचे “AI model settings” में डालें।",
     },
-    ready: { en: "Assistant connected to this page.", hi: "सहायक इस पेज से जुड़ गया है।" },
+    ready: { en: "Assistant ready.", hi: "सहायक तैयार है।" },
     failed: {
       en: "The assistant could not load. You can still use the page directly.",
       hi: "सहायक लोड नहीं हो पाया। आप पेज का सीधे इस्तेमाल कर सकते हैं।",
@@ -84,6 +84,10 @@ export class AssistantMount {
       ChatFollow.start(document.querySelector("#agent-app"));
       const needsKey = AssistantMount.needsKey(booted.engine);
       AssistantMount.write(status, needsKey ? AssistantMount.STATUS.needsKey : AssistantMount.STATUS.ready);
+      if (booted.engine.publisherFundedLLM) {
+        // The runtime would name the network's model here, but the site's server picks its own.
+        document.querySelector("#ns-in-use").textContent = "In use: free NVIDIA Nemotron through this site, with a daily limit. Add your own key below to use another model.";
+      }
       if (!needsKey) {
         AssistantMount.greet();
       }
