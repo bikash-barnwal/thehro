@@ -3,7 +3,7 @@ import { METHOD_LABELS, buildPlan, desk, type PayMethod, type Text } from "../co
 import { AutoFill } from "./AutoFill";
 import { CaseFile } from "./CaseFile";
 import { ListenButton } from "./ListenButton";
-import { Button, Empty, ErrorNote, FIELD } from "./kit";
+import { Button, Empty, ErrorNote, FIELD, linkLabel } from "./kit";
 import { S } from "./strings";
 import { useDesk, useText } from "./use-desk";
 
@@ -36,7 +36,7 @@ function Steps() {
               <div>
                 <label htmlFor={`step-${step.id}`} className={`text-lg font-semibold ${done ? "text-muted line-through" : ""}`}>{t(step.title)}</label>
                 <p className="mt-1">{t(step.detail)}</p>
-                {step.link && <a href={step.link.href} className="mt-2 inline-flex min-h-11 items-center font-semibold text-stop underline">{step.link.label}</a>}
+                {step.link && <a href={step.link.href} className="mt-2 inline-flex min-h-11 items-center font-semibold text-stop underline">{linkLabel(step.link.label)}</a>}
               </div>
             </li>
           );

@@ -1,9 +1,9 @@
 // Runs the built site in a real browser. Usage: node tests/browser.mjs http://127.0.0.1:8080/
+// Set BROWSER_CHANNEL=chrome or msedge to use an installed browser instead of Playwright's own.
 import assert from "node:assert/strict";
-import { createRequire } from "node:module";
-const { chromium } = createRequire("/")("playwright");
+import { chromium } from "playwright";
 const site = process.argv[2];
-const browser = await chromium.launch();
+const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL || undefined });
 const problems = [];
 const outside = new Set();
 const results = [];
@@ -107,6 +107,7 @@ const checks = [
     const page = await open(context);
     await page.setViewportSize({ width: 360, height: 740 });
     await page.getByRole("button", { name: "हिन्दी" }).click();
+    await page.getByRole("link", { name: "1930 पर कॉल करें" }).waitFor();
     for (const tab of ["मुझे एक संदेश मिला", "मैंने पैसे दे दिए", "परिवार के साथ अभ्यास"]) {
       await goTo(page, tab);
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${tab} is too wide`);

@@ -62,7 +62,9 @@ To repeat it, put the datasets listed in `NOTICE` in one folder, then run `ml/re
 npm install
 npm test
 npm run build
-node tests/browser.mjs http://127.0.0.1:8080/   # needs Playwright and the site running
+npx vite preview --port 8080                    # serves the built site; leave it running
+npx playwright install chromium                 # once, for the browser test
+node tests/browser.mjs http://127.0.0.1:8080/   # in a second terminal
 ```
 
 Serve `dist/` with the challenge repo's server, which sends the CORS headers:

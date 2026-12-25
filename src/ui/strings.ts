@@ -78,6 +78,12 @@ export const S = {
 } as const satisfies Record<string, Text>;
 
 /** The desk explains refusals in English, for the assistant. These are the same lines for a Hindi reader. */
+/** Link labels the page translates. Web addresses stay as they are. */
+export const LINKS_HI: Readonly<Record<string, string>> = {
+  "Call 1930": "1930 पर कॉल करें",
+  "Call 112": "112 पर कॉल करें",
+};
+
 export const REASONS_HI: Readonly<Record<string, string>> = {
   "Paste the message first.": "पहले संदेश डालें।",
   "The amount must be zero or more.": "रकम शून्य या उससे ज़्यादा होनी चाहिए।",

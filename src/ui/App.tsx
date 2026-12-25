@@ -1,7 +1,7 @@
 import { useEffect, useState, type ComponentType } from "react";
 import { CONTACTS, desk, type Text } from "../core";
 import { CallPanel } from "./CallPanel";
-import { Boundary } from "./kit";
+import { Boundary, linkLabel } from "./kit";
 import { MessagePanel } from "./MessagePanel";
 import { PaidPanel } from "./PaidPanel";
 import { PracticePanel } from "./PracticePanel";
@@ -51,7 +51,7 @@ export function App() {
           <h2 id="help-title" className="text-2xl font-bold">{t(S.helpTitle)}</h2>
           <ul className="mt-4 grid gap-x-10 gap-y-5 md:grid-cols-2">
             {CONTACTS.map((contact) => (
-              <li key={contact.id}><a href={contact.href} className="inline-flex min-h-11 items-center text-lg font-bold text-stop underline">{contact.label}</a><p>{t(contact.use)}</p></li>
+              <li key={contact.id}><a href={contact.href} className="inline-flex min-h-11 items-center text-lg font-bold text-stop underline">{linkLabel(contact.label)}</a><p>{t(contact.use)}</p></li>
             ))}
           </ul>
         </section>

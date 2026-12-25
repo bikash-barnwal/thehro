@@ -27,7 +27,8 @@ async function answer(request) {
     if (response.status === 200) await cache.put(request, response.clone());
     return response;
   } catch (error) {
-    const saved = (await cache.match(request)) ?? (request.mode === "navigate" ? await cache.match("./") : undefined);
+    // Some hosts send "Vary: Origin", which would hide the saved copy from script requests.
+    const saved = (await cache.match(request, { ignoreVary: true })) ?? (request.mode === "navigate" ? await cache.match("./") : undefined);
     if (saved) return saved;
     throw error;
   }

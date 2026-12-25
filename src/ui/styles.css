@@ -22,7 +22,9 @@
 .assistant { max-width: 64rem; margin: 0 auto; padding: 0 1.25rem; }
 .assistant > h2 { font-size: 1.5rem; font-weight: 700; }
 .assistant-note { color: var(--color-muted); margin: .5rem 0; }
+#assistant-status { margin-bottom: 1.25rem; }
 .assistant-tools { margin: 1rem 0; }
+.assistant-settings { margin-top: .75rem; }
 .assistant-settings summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600; }
 
 /* The runtime reads these variables for its chat, settings and agent panels.
