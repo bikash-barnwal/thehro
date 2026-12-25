@@ -7,7 +7,6 @@ const only = process.argv[3] ?? ""; // Optional: run just the checks whose name 
 const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL || undefined });
 const problems = [];
 const outside = new Set();
-const results = [];
 const PHONE_TEXT = (lines, font) => `<body style="margin:0;background:#fff"><div style="width:760px;padding:30px;font:30px/1.5 ${font};color:#111">${lines}</div>`;
 
 async function open(context, url = site) {
@@ -23,7 +22,7 @@ async function check(name, run) {
   if (!name.includes(only)) return;
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   const start = Date.now();
-  try { await run(context); results.push(`ok    ${name} (${Date.now() - start} ms)`); } catch (error) { results.push(`FAIL  ${name}: ${error.message.slice(0, 400)}`); process.exitCode = 1; }
+  try { await run(context); console.log(`ok    ${name} (${Date.now() - start} ms)`); } catch (error) { console.log(`FAIL  ${name}: ${error.message.slice(0, 400)}`); process.exitCode = 1; }
   await context.close();
 }
 async function picture(html) {
@@ -155,15 +154,16 @@ const checks = [
     await page.goto(site);
     const ask = async (text) => { await page.getByPlaceholder("Type a request").fill(text); await page.locator("#ns-send").click(); };
     await page.locator("#assistant-status").getByText("Assistant ready").waitFor();
+    await page.locator(".assistant-settings > summary").click();
     await page.locator("#ns-in-use").getByText("free NVIDIA Nemotron").waitFor();
     await ask("Am I under arrest?");
     await page.getByText("Hang up now.").first().waitFor();
     assert.deepEqual([...new Set(calls.map((call) => `${call.host} ${call.auth}`))], ["thehro-swart.vercel.app undefined"]);
     calls.length = 0;
-    await page.evaluate(() => { document.querySelector(".assistant-settings").open = true; });
     await page.getByPlaceholder("Paste your API key").fill("visitor-own-value");
     await page.locator("#ns-apply").click();
-    await page.locator("#ns-in-use").getByText("alue").waitFor();
+    // The panel is built again and may be closed, so wait for the text, not for it to show.
+    await page.locator("#ns-in-use").getByText("alue").waitFor({ state: "attached" });
     await ask("And now?");
     await page.waitForFunction(() => document.querySelectorAll("#ns-msgs .ns-msg.user").length > 0);
     for (let i = 0; i < 100 && calls.length === 0; i += 1) await page.waitForTimeout(100);
@@ -172,7 +172,6 @@ const checks = [
 ];
 await Promise.all(checks);
 await browser.close();
-console.log(results.join("\n"));
 console.log("Other sites contacted:", outside.size ? [...outside].join(", ") : "none");
 console.log("Page errors:", problems.length ? [...new Set(problems)].join("\n") : "none");
 if (outside.size) process.exitCode = 1;
