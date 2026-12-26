@@ -86,7 +86,7 @@ export class AssistantMount {
       AssistantMount.write(status, needsKey ? AssistantMount.STATUS.needsKey : AssistantMount.STATUS.ready);
       if (booted.engine.publisherFundedLLM) {
         // The runtime would name the network's model here, but the site's server picks its own.
-        document.querySelector("#ns-in-use").textContent = "In use: free NVIDIA Nemotron through this site, with a daily limit. Add your own key below to use another model.";
+        document.querySelector("#ns-in-use").textContent = "In use: free GLM-4.7-Flash on Cloudflare through this site, with a daily limit. Add your own key below to use another model.";
       }
       if (!needsKey) {
         AssistantMount.greet();

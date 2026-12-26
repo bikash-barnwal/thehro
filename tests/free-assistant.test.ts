@@ -1,8 +1,9 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 // @ts-expect-error The server function is plain JavaScript.
-import { DAILY_LIMIT, MODELS, POST } from "../api/chat/completions.js";
+import { DAILY_LIMIT, MODEL, POST } from "../api/chat/completions.js";
 
 const KEY = "test-value-that-must-stay-on-the-server";
+const ACCOUNT = "0123456789abcdef0123456789abcdef";
 const upstream = vi.fn();
 let visitor = 0;
 const ask = (body: unknown, headers: Record<string, string> = {}): Promise<Response> =>
@@ -15,24 +16,25 @@ const everything = async (reply: Response): Promise<string> => JSON.stringify([.
 
 beforeEach(() => {
   visitor += 1;
-  vi.stubEnv("OPENROUTER_API_KEY", KEY);
+  vi.stubEnv("CLOUDFLARE_API_TOKEN", KEY);
+  vi.stubEnv("CLOUDFLARE_ACCOUNT_ID", ACCOUNT);
   vi.stubGlobal("fetch", upstream);
   vi.spyOn(console, "error").mockImplementation(() => undefined);
   upstream.mockReset().mockImplementation(async () => new Response("data: [DONE]\n\n", { headers: { "x-secret": KEY } }));
 });
 afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 
-it("sends the key to OpenRouter only, and never back to the browser", async () => {
+it("sends the key to Cloudflare only, and never back to the browser", async () => {
   const reply = await ask(CHAT);
   expect(reply.status).toBe(200);
   expect(await everything(reply)).not.toContain(KEY);
   const [url, init] = upstream.mock.calls[0]!;
-  expect(url).toBe("https://openrouter.ai/api/v1/chat/completions");
+  expect(url).toBe(`https://api.cloudflare.com/client/v4/accounts/${ACCOUNT}/ai/v1/chat/completions`);
   expect(init.headers.Authorization).toBe(`Bearer ${KEY}`);
   expect(init.body).not.toContain(KEY);
 });
 
-it("hides the key when OpenRouter's error repeats it", async () => {
+it("hides the key when Cloudflare's error repeats it", async () => {
   upstream.mockImplementation(async () => new Response(`bad key ${KEY}`, { status: 401 }));
   const reply = await ask(CHAT);
   expect(reply.status).toBe(502);
@@ -40,12 +42,11 @@ it("hides the key when OpenRouter's error repeats it", async () => {
   expect(JSON.stringify(vi.mocked(console.error).mock.calls)).not.toContain(KEY);
 });
 
-it("uses only free models, whatever the caller asks for", async () => {
+it("uses only its own model, whatever the caller asks for", async () => {
   await ask({ ...CHAT, model: "paid/model", models: ["paid/model"], max_tokens: 999999, plugins: [{ id: "web" }] });
   const sent = JSON.parse(upstream.mock.calls[0]![1].body);
-  expect(sent.models).toEqual(MODELS);
-  expect(MODELS.every((model: string) => model.endsWith(":free"))).toBe(true);
-  expect(Object.keys(sent).sort()).toEqual(["max_tokens", "messages", "models", "stream"]);
+  expect(sent.model).toBe(MODEL);
+  expect(Object.keys(sent).sort()).toEqual(["max_tokens", "messages", "model", "stream"]);
 });
 
 it("refuses other sites, bad requests and very long chats before using the key", async () => {
@@ -67,6 +68,9 @@ it(`gives each visitor ${DAILY_LIMIT} requests a day`, async () => {
 it("says so plainly when the key is not set or the shared limit is used up", async () => {
   upstream.mockImplementation(async () => new Response("{}", { status: 429 }));
   expect(await (await ask(CHAT)).text()).toContain("free limit is used up");
-  vi.stubEnv("OPENROUTER_API_KEY", "");
+  vi.stubEnv("CLOUDFLARE_ACCOUNT_ID", "../other");
+  expect((await ask(CHAT)).status).toBe(503);
+  vi.stubEnv("CLOUDFLARE_ACCOUNT_ID", ACCOUNT);
+  vi.stubEnv("CLOUDFLARE_API_TOKEN", "");
   expect((await ask(CHAT)).status).toBe(503);
 });

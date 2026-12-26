@@ -19,7 +19,7 @@ It is an open agentic website for the [Open Agentic Web Challenge](https://githu
 - **As an app:** it installs, works offline after the first visit, and on Android can receive a message shared from another app.
 - **Ask Thehro:** two agents do the same things from a conversation, free up to a daily limit, or on the visitor's own AI key.
 
-Everything works without a key. The free assistant uses NVIDIA Nemotron through OpenRouter.
+Everything works without a key. The free assistant uses GLM-4.7-Flash on Cloudflare Workers AI.
 
 ## How the agents work
 
@@ -36,8 +36,8 @@ Everything works without a key. The free assistant uses NVIDIA Nemotron through 
 ### The free assistant's key
 
 - `api/chat/completions.js` runs on the server and adds the key. The key is never in the page, the repo or a log.
-- Set `OPENROUTER_API_KEY` in Vercel (Settings, Environment Variables) as Sensitive, for Production. Without it the chat asks the visitor to add their own key.
-- Only free models are allowed. Each visitor gets about 30 requests a day, and OpenRouter caps the whole site at 50 a day (1,000 after buying $10 of credit). One answer can use several requests.
+- Set `CLOUDFLARE_API_TOKEN` (as Sensitive) and `CLOUDFLARE_ACCOUNT_ID` in Vercel (Settings, Environment Variables). Without them the chat asks the visitor to add their own key.
+- Only one model is allowed. Each visitor gets about 30 requests a day, and Cloudflare stops the whole site at 10,000 free Neurons a day. Keep the Cloudflare account on its free plan, or extra use costs money. One answer can use several requests.
 - A visitor's own key goes straight from their browser to their provider, never through this site.
 - On another domain, change `llm_router.base_url` in `public/agent-manifest.json`.
 
