@@ -8,7 +8,7 @@ Deadline: 11 January 2027, 16:00 UTC (9:30 pm IST)
 
 **Website URL:** https://thehro-swart.vercel.app/
 **Network URL:** https://thehro-swart.vercel.app/thehro
-**Video URL:** [paste your YouTube link for thehro-final-video.mp4]
+**Video URL:** https://youtu.be/54XVf1eqpnY
 
 ## Inspiration
 In a "digital arrest" scam, a fake police officer keeps someone on a video call for hours, tells them not to talk to family, and makes them move their savings to a "safe" account. A status report to India's Supreme Court, as reported by The420, counted more than 21,900 complaints and over ₹647 crore lost between January and August 2026. Most advice is for before the call or after the payment. We wanted something for the minutes in between.
@@ -22,7 +22,7 @@ In a "digital arrest" scam, a fake police officer keeps someone on a video call 
 - Ask Thehro: describe it in your own words, and two agents do the work on the same page.
 
 ## How we built it
-React, TypeScript and Tailwind CSS, with the challenge's reference browser runtime. A front agent talks to the visitor. A recovery guide owns the plan, case file and complaint. Both call the same functions as the page's buttons. The site is static, with no server or database. The message check combines hand-written rules with a small model we trained on public scam reports. It runs on the visitor's device in under a millisecond on our test machine. Screenshots are read on the device too, and the page works offline after the first visit.
+React, TypeScript and Tailwind CSS, with the challenge's reference browser runtime. A front agent talks to the visitor. A recovery guide owns the plan, case file and complaint. Both call the same functions as the page's buttons. The site has no database. Its only server code is one small function that passes assistant chats to NVIDIA Nemotron through OpenRouter and keeps the key private. The message check never uses it. The message check combines hand-written rules with a small model we trained on public scam reports. It runs on the visitor's device in under a millisecond on our test machine. Screenshots are read on the device too, and the page works offline after the first visit.
 
 ## How it uses the open agentic web
 - It publishes `agent-manifest.json` and a two-agent network that runs in the visitor's browser, on this site's free NVIDIA Nemotron allowance or the visitor's own key.
@@ -41,6 +41,8 @@ People under pressure need one next step, not a page of advice.
 ## What's next
 More Indian languages, and review of the wording with a cybercrime cell and with older users.
 
-**Built with:** react, typescript, tailwindcss, vite, neuro-san, hocon, scikit-learn, tesseract.js
+Note: the video was recorded before our latest design update. The assistant now works without a key, up to a daily limit.
 
-**AI use:** Built with Claude Code.
+**Built with:** react, typescript, tailwindcss, vite, neuro-san, hocon, scikit-learn, tesseract.js, vercel, openrouter, nvidia-nemotron
+
+**AI use:** Built with Claude Code. The assistant runs on NVIDIA Nemotron through OpenRouter.
