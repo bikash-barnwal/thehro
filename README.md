@@ -19,7 +19,7 @@ It is an open agentic website for the [Open Agentic Web Challenge](https://githu
 - **As an app:** it installs, works offline after the first visit, and on Android can receive a message shared from another app.
 - **Ask Thehro:** two agents do the same things from a conversation, free up to a daily limit, or on the visitor's own AI key.
 
-Everything works without a key. The free assistant uses GLM-4.7-Flash on Cloudflare Workers AI.
+Everything works without a key. The free assistant uses Google Gemma 4 on Cloudflare Workers AI.
 
 ## How the agents work
 

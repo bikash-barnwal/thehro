@@ -46,7 +46,7 @@ it("uses only its own model, whatever the caller asks for", async () => {
   await ask({ ...CHAT, model: "paid/model", models: ["paid/model"], max_tokens: 999999, plugins: [{ id: "web" }] });
   const sent = JSON.parse(upstream.mock.calls[0]![1].body);
   expect(sent.model).toBe(MODEL);
-  expect(Object.keys(sent).sort()).toEqual(["max_tokens", "messages", "model", "stream"]);
+  expect(Object.keys(sent).sort()).toEqual(["chat_template_kwargs", "max_tokens", "messages", "model", "stream"]);
 });
 
 it("refuses other sites, bad requests and very long chats before using the key", async () => {

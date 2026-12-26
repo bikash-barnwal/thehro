@@ -155,7 +155,7 @@ const checks = [
     const ask = async (text) => { await page.getByPlaceholder("Type a request").fill(text); await page.locator("#ns-send").click(); };
     await page.locator("#assistant-status").getByText("Assistant ready").waitFor();
     await page.locator(".assistant-settings > summary").click();
-    await page.locator("#ns-in-use").getByText("free GLM-4.7-Flash").waitFor();
+    await page.locator("#ns-in-use").getByText("free Gemma 4").waitFor();
     await ask("Am I under arrest?");
     await page.getByText("Hang up now.").first().waitFor();
     assert.deepEqual([...new Set(calls.map((call) => `${call.host} ${call.auth}`))], ["thehro-swart.vercel.app undefined"]);

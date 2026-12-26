@@ -4,7 +4,7 @@
 // their own key does not use this file: their browser calls their provider directly.
 
 /** The only model a caller can use, so nobody can spend the daily allowance on a larger one. */
-export const MODEL = "@cf/zai-org/glm-4.7-flash";
+export const MODEL = "@cf/google/gemma-4-26b-a4b-it";
 /**
  * Requests per visitor per day. One answer can take several. Cloudflare also caps the whole
  * account at 10,000 free Neurons a day. On its free plan, requests then fail instead of costing money.
@@ -65,7 +65,7 @@ export async function POST(request) {
     reply = await fetch(`https://api.cloudflare.com/client/v4/accounts/${account}/ai/v1/chat/completions`, {
       method: "POST",
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ model: MODEL, messages: body.messages, ...tools, stream: true, max_tokens: MAX_ANSWER_TOKENS }),
+      body: JSON.stringify({ model: MODEL, messages: body.messages, ...tools, stream: true, max_tokens: MAX_ANSWER_TOKENS, chat_template_kwargs: { enable_thinking: false } }),
       signal: request.signal,
     });
   } catch (error) {
